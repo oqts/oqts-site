@@ -19,11 +19,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'invalid_form' }, { status: 400 });
   }
   const cv = form.get('cv');
-  if (!(cv instanceof File) || cv.type !== 'application/pdf') {
+  if (!(cv instanceof File)) {
     return NextResponse.json({ error: 'cv_not_pdf' }, { status: 400 });
   }
   if (cv.size > MAX_CV_BYTES) {
     return NextResponse.json({ error: 'cv_too_large' }, { status: 413 });
+  }
+  // A PDF by its first bytes, not cv.type: browsers guess the type from
+  // the extension, so a real PDF saved without ".pdf" arrives as "" and
+  // was refused (2026-12-09). The API checks the same bytes.
+  const head = new TextDecoder().decode(await cv.slice(0, 5).arrayBuffer());
+  if (head !== '%PDF-') {
+    return NextResponse.json({ error: 'cv_not_pdf' }, { status: 400 });
   }
 
   try {
