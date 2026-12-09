@@ -12,6 +12,7 @@ type State =
   | 'closed'
   | 'gone'
   | 'invalid'
+  | 'notpdf'
   | 'toolarge'
   | 'offline';
 
@@ -26,6 +27,7 @@ const MESSAGES: Record<Exclude<State, 'idle' | 'busy'>, string> = {
   gone: 'This event is no longer listed. Please check the events page.',
   invalid: 'Something in the form was rejected. Please check each field and try again.',
   toolarge: 'That CV is over 4 MB. Please export a smaller PDF.',
+  notpdf: 'That CV is not a PDF. Please export it as a PDF and try again.',
   // Never "email us your CV": that sent people round the form, and a
   // CV by email is one more copy outside the 30-day retention.
   offline: 'Something went wrong sending the form. Please try again in a few minutes.',
@@ -69,7 +71,11 @@ export default function EventSignupForm({ event }: { event: string }) {
         setState(why?.error === 'signups_closed' ? 'closed' : 'dup');
       } else if (res.status === 404) setState('gone');
       else if (res.status === 413) setState('toolarge');
-      else if (res.status === 400) setState('invalid');
+      else if (res.status === 400) {
+        // The proxy says `error`, the API (FastAPI) says `detail`.
+        const why = await res.json().catch(() => ({}));
+        setState((why?.error ?? why?.detail) === 'cv_not_pdf' ? 'notpdf' : 'invalid');
+      }
       else setState('offline');
     } catch {
       setState('offline');

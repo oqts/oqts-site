@@ -5,13 +5,14 @@ import type { OpenForm } from '../lib/applicationForm';
 
 const MAX_CV_BYTES = 4 * 1024 * 1024; // Vercel's request-body ceiling is 4.5 MB
 
-type State = 'idle' | 'busy' | 'ok' | 'dup' | 'invalid' | 'toolarge' | 'closed' | 'offline';
+type State = 'idle' | 'busy' | 'ok' | 'dup' | 'invalid' | 'notpdf' | 'toolarge' | 'closed' | 'offline';
 
 const MESSAGES: Record<Exclude<State, 'idle' | 'busy'>, string> = {
   ok: 'Application received. Thank you; we will reply by email.',
   dup: 'We already have an application under that email address.',
   invalid: 'Something in the form was rejected. Please check each field and try again.',
   toolarge: 'That CV is over 4 MB. Please export a smaller PDF.',
+  notpdf: 'That CV is not a PDF. Please export it as a PDF and try again.',
   closed: 'Applications have closed. Join the mailing list below to hear about the next round.',
   offline: 'Applications are briefly offline. Email your CV to oqts@oqts.org instead.',
 };
@@ -89,7 +90,11 @@ export default function ApplicationForm({ form }: { form: OpenForm }) {
         setState(err.error === 'applications_closed' ? 'closed' : 'dup');
       }
       else if (res.status === 413) setState('toolarge');
-      else if (res.status === 400) setState('invalid');
+      else if (res.status === 400) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string; detail?: string };
+        const why = err.error ?? err.detail;
+        setState(why === 'cv_not_pdf' ? 'notpdf' : 'invalid');
+      }
       else setState('offline');
     } catch {
       setState('offline');
