@@ -199,12 +199,9 @@ export default function RsvpForm({
               />
             </label>
             {/* Allergies are health information, so this says exactly
-                what happens to them. The deletion is the 30-day signup
-                retention (oqts-platform deploy/retention.sh): the answer
-                lives on the signup row and goes when it does. */}
+                what happens to them. */}
             <p className="form-note">
-              We use this only to tell the caterer, and delete it with the rest of
-              your signup within 30 days of the event.
+              We use this only to tell the caterer.
             </p>
           </fieldset>
         </>

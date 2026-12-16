@@ -29,7 +29,7 @@ const MESSAGES: Record<Exclude<State, 'idle' | 'busy'>, string> = {
   toolarge: 'That CV is over 4 MB. Please export a smaller PDF.',
   notpdf: 'That CV is not a PDF. Please export it as a PDF and try again.',
   // Never "email us your CV": that sent people round the form, and a
-  // CV by email is one more copy outside the 30-day retention.
+  // CV by email is one more copy outside the platform.
   offline: 'Something went wrong sending the form. Please try again in a few minutes.',
 };
 
@@ -160,12 +160,12 @@ export default function EventSignupForm({ event }: { event: string }) {
           "We do not pass it to sponsors", which stopped being true when
           the committee decided the CV bank should be able to include
           event signups: most people attach a CV here because they want
-          it seen by the firms in the room. The retention line is
-          unchanged and is still enforced by deploy/retention.sh. */}
+          it seen by the firms in the room. There is no automatic
+          deletion: the 30-day line was removed on 2026-12-16 along with
+          the platform's retention job. */}
       <p className="form-note">
         We store what you submit here, including your CV, to select people
-        for oversubscribed events, and we delete it within 30 days of the
-        event.
+        for oversubscribed events.
         We may share it with the sponsors who support the society, which is
         usually why people attach one. If you would rather we did not, or you
         want your data removed at any point, email oqts@oqts.org and we will.
